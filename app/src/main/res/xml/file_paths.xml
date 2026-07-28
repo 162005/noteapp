@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Kamerayla cekilen fotografin gecici olarak yazildigi klasor.
+
+    Android 7'den beri uygulamalar birbirine dogrudan dosya yolu veremez;
+    FileProvider araciligiyla gecici izinli bir icerik adresi (content://)
+    uretilmesi gerekir. Kamera uygulamasi fotografi bu adrese yazar.
+
+    cache-path secildi cunku bu dosyalar gecici: OCR bittikten sonra
+    metin veritabanina kaydediliyor, gorsele artik ihtiyac kalmiyor.
+    Sistem yer sikintisinda cache klasorunu kendisi temizleyebilir.
+-->
+<paths>
+    <cache-path
+        name="cekilen_fotograflar"
+        path="images/" />
+
+    <!-- Disa aktarilan PDF'ler. Bunlar da gecici: paylasildiktan sonra
+         saklanmalarina gerek yok, sistem gerektiginde temizleyebilir. -->
+    <cache-path
+        name="disa_aktarilanlar"
+        path="exports/" />
+</paths>

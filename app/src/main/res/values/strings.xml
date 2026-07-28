@@ -1,3 +1,97 @@
 <resources>
-    <string name="app_name">noteapp</string>
+    <string name="app_name">Akıllı Not Defteri</string>
+
+    <!-- Not listesi ekranı -->
+    <string name="notes_title">Notlarım</string>
+    <string name="notes_scan_action">Fotoğraftan</string>
+    <string name="notes_search_hint">Notlarda ara</string>
+    <string name="notes_new">Yeni not</string>
+    <string name="notes_empty_title">Henüz not yok</string>
+    <string name="notes_empty_description">Sağ alttaki + düğmesine basarak ilk notunu oluştur.</string>
+    <string name="notes_no_result_title">Sonuç bulunamadı</string>
+    <string name="notes_no_result_description">\"%1$s\" ile eşleşen bir not yok. Başka bir kelime dene.</string>
+    <string name="notes_untitled">(Başlıksız)</string>
+
+    <!-- Not düzenleme ekranı -->
+    <string name="edit_title_new">Yeni not</string>
+    <string name="edit_title_existing">Notu düzenle</string>
+    <string name="edit_back">Kaydet ve geri dön</string>
+    <string name="edit_delete">Notu sil</string>
+    <string name="edit_field_title">Başlık</string>
+    <string name="edit_field_content">Not</string>
+    <string name="edit_delete_confirm_title">Not silinsin mi?</string>
+    <string name="edit_delete_confirm_message">Bu işlem geri alınamaz.</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_cancel">Vazgeç</string>
+    <string name="action_back">Geri</string>
+
+    <!-- Tarama (OCR) ekranı -->
+    <string name="scan_title">Fotoğraftan not</string>
+    <string name="scan_take_photo">Fotoğraf çek</string>
+    <string name="scan_pick_gallery">Galeriden seç</string>
+    <string name="scan_photo_description">Seçilen fotoğraf</string>
+    <string name="scan_recognizing">Fotoğraftaki yazı okunuyor…</string>
+    <string name="scan_cleaning">Yapay zeka metni düzeltiyor…</string>
+    <string name="scan_raw_title">Ham OCR çıktısı</string>
+    <string name="scan_raw_description">Telefonun okuduğu hâli. El yazısında hata olması normal.</string>
+    <string name="scan_clean_title">Düzeltilmiş metin</string>
+    <string name="scan_clean_description">Nota bu hâli kaydedilecek.</string>
+    <string name="scan_clean_action">Yapay zeka ile düzelt</string>
+    <string name="scan_clean_action_demo">Metni düzelt (demo modu)</string>
+    <string name="scan_save">Not olarak kaydet</string>
+
+    <!-- Not düzenleme: yapay zeka eylemleri -->
+    <string name="edit_summarize">Özetle</string>
+    <string name="edit_generate_quiz">Test oluştur</string>
+    <string name="edit_summarizing">Özet çıkarılıyor…</string>
+    <string name="edit_generating_quiz">Sorular hazırlanıyor…</string>
+    <string name="edit_summary_title">Özet</string>
+    <string name="edit_ai_needs_text">Yapay zeka için notu biraz daha uzat.</string>
+    <string name="edit_demo_notice">Demo modu: yapay zeka cevapları örnektir.</string>
+
+    <!-- Etiketler -->
+    <string name="tags_title">Etiketler</string>
+    <string name="tags_add">Etiket ekle</string>
+    <string name="tags_add_hint">Ders veya konu adı</string>
+    <string name="tags_all">Tümü</string>
+    <string name="tags_remove">%1$s etiketini kaldır</string>
+
+    <!-- Dışa aktarma -->
+    <string name="export_share">Paylaş</string>
+    <string name="export_chooser_title">Notu paylaş</string>
+    <string name="export_failed">Not dışa aktarılamadı.</string>
+    <string name="export_pdf_summary_heading">Özet</string>
+
+    <!-- Test çözme ekranı -->
+    <string name="quiz_title">Test</string>
+    <string name="quiz_progress">Soru %1$d / %2$d</string>
+    <string name="quiz_previous">Önceki</string>
+    <string name="quiz_next">Sonraki</string>
+    <string name="quiz_finish">Testi bitir</string>
+    <string name="quiz_empty">Bu testte soru bulunamadı.</string>
+    <string name="quiz_loading">Test yükleniyor…</string>
+
+    <!-- Test sonucu -->
+    <string name="quiz_result_title">Sonuç</string>
+    <string name="quiz_result_score">%1$d / %2$d doğru</string>
+    <string name="quiz_result_perfect">Hepsi doğru, tebrikler!</string>
+    <string name="quiz_result_good">İyi gidiyorsun, eksikleri gözden geçir.</string>
+    <string name="quiz_result_poor">Konuyu tekrar etmende fayda var.</string>
+    <string name="quiz_result_your_answer">Senin cevabın: %1$s</string>
+    <string name="quiz_result_correct_answer">Doğru cevap: %1$s</string>
+    <string name="quiz_result_unanswered">Boş bıraktın</string>
+    <string name="quiz_restart">Tekrar çöz</string>
+    <string name="quiz_back_to_note">Nota dön</string>
+
+    <!-- Yapay zeka hataları -->
+    <string name="ai_error_no_key">Yapay zeka anahtarı tanımlı değil. Uygulama demo modunda çalışıyor.</string>
+    <string name="ai_error_no_internet">İnternet bağlantısı yok. Lütfen bağlantını kontrol edip tekrar dene.</string>
+    <string name="ai_error_quota">Günlük ücretsiz kullanım sınırı doldu. Yarın tekrar deneyebilirsin.</string>
+    <string name="ai_error_text_short">Notun çok kısa. Önce biraz içerik ekle.</string>
+    <string name="ai_error_unexpected">Beklenmeyen bir hata oluştu: %1$s</string>
+
+    <!-- OCR hataları -->
+    <string name="ocr_error_unreadable">Fotoğraf okunamadı. Başka bir görsel dene.</string>
+    <string name="ocr_error_no_text">Fotoğrafta yazı bulunamadı. Işığın yeterli ve yazının net olduğundan emin ol.</string>
+    <string name="ocr_error_unexpected">Metin çıkarılamadı: %1$s</string>
 </resources>
