@@ -1,6 +1,5 @@
 package com.hsyn.noteapp.ui.notes
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -137,11 +137,18 @@ private fun NoteCard(
     onClick: () -> Unit,
 ) {
     val note = noteWithTags.note
+    // Card'in kendi onClick'i kullaniliyor, disaridan Modifier.clickable degil:
+    // boylece dalga efekti kartin yuvarlatilmis kosesine gore kirpiliyor ve
+    // kart erisilebilirlik agacinda "dugme" olarak gorunuyor.
     Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 12.dp)
-            .clickable(onClick = onClick),
+            .padding(bottom = 12.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(

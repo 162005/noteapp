@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hsyn.noteapp.R
 import com.hsyn.noteapp.ui.components.EmptyState
+import com.hsyn.noteapp.ui.theme.StatusColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -244,11 +245,19 @@ private fun QuizResult(
 
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                // Dogru yesil, yanlis kirmizi: renk tek basina anlam tasimasin
+                // diye kartin icinde ayrica "Dogru cevap: ..." yazisi da var,
+                // renk korlugu olan bir kullanici da sonucu okuyabilsin.
                 colors = CardDefaults.cardColors(
                     containerColor = if (dogruMu) {
-                        MaterialTheme.colorScheme.primaryContainer
+                        StatusColors.successContainer()
                     } else {
                         MaterialTheme.colorScheme.errorContainer
+                    },
+                    contentColor = if (dogruMu) {
+                        StatusColors.onSuccessContainer()
+                    } else {
+                        MaterialTheme.colorScheme.onErrorContainer
                     },
                 ),
             ) {

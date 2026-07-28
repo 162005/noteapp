@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Activity'nin XML temasi.
+
+    Compose kullanan bir uygulamada bu tema neredeyse hic gorunmez; is
+    Theme.kt'te yapiliyor. Yine de gerekli, cunku uygulama acilirken Compose
+    hazir olana kadar gecen kisa surede pencereyi sistem cizer. windowBackground
+    ayarlanmazsa bu anda beyaz bir kare parlar, karanlik temada bu goze batar.
+
+    NoActionBar: ust cubugu Compose'daki TopAppBar ciziyor, sistemin ayrica
+    bir baslik cubugu koymamasi gerekiyor.
+-->
 <resources>
 
-    <style name="Theme.Noteapp" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Noteapp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/app_background</item>
+    </style>
 </resources>

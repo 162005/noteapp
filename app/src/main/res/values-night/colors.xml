@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Karanlik temada acilis penceresinin rengi; Theme.kt'teki BackgroundDark ile ayni. -->
+<resources>
+    <color name="app_background">#1A1B1F</color>
+</resources>

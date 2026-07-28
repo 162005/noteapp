@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Karanlik temanin XML karsiligi.
+
+    Tek farki koyu bir taban tema (Light degil) ve koyu acilis rengi olmasi.
+    Sistem karanlik moddayken Android bu klasoru kendiliginden secer.
+-->
+<resources>
+
+    <style name="Theme.Noteapp" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/app_background</item>
+    </style>
+</resources>
