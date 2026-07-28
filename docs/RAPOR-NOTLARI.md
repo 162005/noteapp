@@ -140,6 +140,18 @@ uygulama işlevsiz görünürdü.
 kota/internet hataları kullanıcıya Türkçe mesajla gösteriliyor, uygulama
 çökmüyor.
 
+### 3.7 PDF üretimi arayüzü dondurabiliyordu
+
+**Sorun:** PDF çizimi ve dosyaya yazma işlemi ana iş parçacığında yapılıyordu.
+Kısa notlarda fark edilmiyordu ama uzun bir notta arayüz o süre boyunca
+donacaktı.
+
+**Çözüm:** `NoteExporter.exportToPdf` `suspend` fonksiyona çevrildi ve içinde
+`Dispatchers.Default`'a geçiyor. Geçişi çağıran tarafa bırakmak yerine
+fonksiyonun içinde yapmak, ileride biri fonksiyonu yanlış yerden çağırsa bile
+sorunun tekrarlamasını engelliyor. Ayrıca dışa aktarma sürerken paylaş düğmesi
+kapatılıyor, aynı dosya iki kez üretilmiyor.
+
 ---
 
 ## 4. Verilen ödünler (savunulması gereken tercihler)
@@ -150,8 +162,33 @@ kota/internet hataları kullanıcıya Türkçe mesajla gösteriliyor, uygulama
 | PDF için hazır kütüphane yerine `PdfDocument` | Sıfır ek bağımlılık | Metni satırlara elle bölmek gerekti |
 | Dinamik renk (Material You) kapalı | Uygulama her cihazda aynı görünüyor, ekran görüntüleri tutarlı | Kullanıcının kişisel renk paleti uygulanmıyor |
 | ServiceLocator, Hilt değil | Daha az kurulum, daha az sihir | Proje büyürse elle yazılan bu yapı yetersiz kalır |
-| PDF üretimi ana iş parçacığında | Kod basit kaldı | Çok uzun notta kısa bir takılma olabilir |
 | OCR cihaz üstünde | Ücretsiz, gizli | El yazısında doğruluk bulut servislerinin altında |
+
+---
+
+## 4b. APK boyutu
+
+Release APK'sı yaklaşık **70 MB**. Dağılımı ölçüldü:
+
+| Bileşen | Boyut |
+|---|---|
+| Yerel kütüphaneler (4 mimari × ML Kit OCR) | ~39 MB |
+| Derlenmiş kod (`classes*.dex`, küçültme kapalı) | ~25 MB |
+| ML Kit OCR modeli | ~1,4 MB |
+| Kaynaklar | ~1 MB |
+
+İki sebebi var:
+
+1. **Dört işlemci mimarisi birden paketleniyor** (`arm64-v8a`, `armeabi-v7a`,
+   `x86`, `x86_64`). Gerçek bir telefon bunlardan yalnızca birini kullanır.
+   Android App Bundle (`bundleRelease`) üretmek veya ABI'ye göre bölünmüş APK
+   çıkarmak, cihaza inen boyutu yaklaşık dörtte birine indirir.
+2. **Kod küçültme (R8) kapalı.** Açılırsa dex boyutu belirgin şekilde düşer.
+
+Bu bilinçli olarak bu haliyle bırakıldı: staj tesliminde tek bir APK'nın her
+cihazda çalışması, boyuttan daha önemliydi. R8'i açmak ise ayrıca test
+gerektirir — küçültme yanlış yapılandırılırsa uygulama yalnızca release
+yapısında çöker ve bu, sunumdan önce fark edilmesi zor bir risktir.
 
 ---
 
@@ -174,8 +211,8 @@ testle kapsanamadığı için emülatörde elle doğrulandı.
 
 | | Sayı |
 |---|---|
-| Birim testi (JVM) | 11 |
-| Cihaz üstü test | 28 |
+| Birim testi (JVM) | 10 |
+| Cihaz üstü test | 27 |
 
 ---
 
@@ -222,5 +259,5 @@ bir kaynak eklemek arayüzü değiştirmez. Bağımlılık yönetimi büyürse
 ServiceLocator'dan Hilt'e geçilebilir.
 
 **"Test yazdın mı?"**
-Evet — 11 birim, 28 cihaz üstü test. Test edilecek yerler risk odaklı seçildi;
+Evet — 10 birim, 27 cihaz üstü test. Test edilecek yerler risk odaklı seçildi;
 gerekçesi 5. bölümde.

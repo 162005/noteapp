@@ -53,8 +53,6 @@
     <string name="tags_title">Etiketler</string>
     <string name="tags_add">Etiket ekle</string>
     <string name="tags_add_hint">Ders veya konu adı</string>
-    <string name="tags_all">Tümü</string>
-    <string name="tags_remove">%1$s etiketini kaldır</string>
 
     <!-- Dışa aktarma -->
     <string name="export_share">Paylaş</string>

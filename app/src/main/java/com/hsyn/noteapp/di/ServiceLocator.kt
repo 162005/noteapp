@@ -1,5 +1,6 @@
 package com.hsyn.noteapp.di
 
+import android.annotation.SuppressLint
 import android.content.Context
 import com.hsyn.noteapp.BuildConfig
 import com.hsyn.noteapp.ai.AiService
@@ -36,7 +37,14 @@ object ServiceLocator {
      *
      * ML Kit tanimlayicisi olusturmak pahali (model yuklenir); her ekran
      * acilisinda yenisini yaratmak yerine paylasilan bir ornek tutuyoruz.
+     *
+     * Lint burada "static alanda Context tutuluyor, bellek sizintisi" uyarisi
+     * veriyor. Uyari yerinde degil: [MlKitOcr] verilen context'i degil onun
+     * `applicationContext`'ini sakliyor (bkz. MlKitOcr) ve uygulama context'i
+     * zaten surec boyunca yasiyor. Lint bu ayrimi goremedigi icin uyari
+     * gerekcesiyle bastiriliyor.
      */
+    @SuppressLint("StaticFieldLeak")
     lateinit var ocr: MlKitOcr
         private set
 

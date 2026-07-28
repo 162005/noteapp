@@ -6,6 +6,8 @@ import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -33,71 +35,78 @@ object NoteExporter {
     /**
      * Notu PDF olarak yazar ve paylasilabilir adresini dondurur.
      * Hata olursa null doner; cagiran taraf kullaniciya mesaj gosterir.
+     *
+     * Fonksiyon `suspend` ve icinde arka plana geciyor: sayfa cizimi ve dosyaya
+     * yazma islemi uzun bir notta yuz milisaniyeleri bulabilir, ana is
+     * parcaciginda yapilirsa arayuz o sure boyunca donar. Gecisi cagiran tarafa
+     * birakmak yerine burada yapmak, yanlis kullanimi bastan engelliyor.
      */
-    fun exportToPdf(
+    suspend fun exportToPdf(
         context: Context,
         title: String,
         content: String,
         summary: String?,
         summaryHeading: String,
-    ): Uri? = runCatching {
-        val document = PdfDocument()
+    ): Uri? = withContext(Dispatchers.Default) {
+        runCatching {
+            val document = PdfDocument()
 
-        val titlePaint = Paint().apply {
-            textSize = TITLE_SIZE
-            isFakeBoldText = true
-            isAntiAlias = true
-        }
-        val headingPaint = Paint().apply {
-            textSize = HEADING_SIZE
-            isFakeBoldText = true
-            isAntiAlias = true
-        }
-        val bodyPaint = Paint().apply {
-            textSize = BODY_SIZE
-            isAntiAlias = true
-        }
-
-        val usableWidth = PAGE_WIDTH - 2 * MARGIN
-
-        // Once tum satirlari hazirla, sonra sayfalara dagit.
-        val lines = buildList {
-            add(Line(title.ifBlank { "(Basliksiz)" }, titlePaint, extraSpaceAfter = 14f))
-            if (!summary.isNullOrBlank()) {
-                add(Line(summaryHeading, headingPaint, extraSpaceAfter = 6f))
-                addAll(wrapText(summary, bodyPaint, usableWidth).map { Line(it, bodyPaint) })
-                add(Line("", bodyPaint, extraSpaceAfter = 12f))
+            val titlePaint = Paint().apply {
+                textSize = TITLE_SIZE
+                isFakeBoldText = true
+                isAntiAlias = true
             }
-            addAll(wrapText(content, bodyPaint, usableWidth).map { Line(it, bodyPaint) })
-        }
-
-        var pageNumber = 1
-        var page = startPage(document, pageNumber)
-        var y = MARGIN + TITLE_SIZE
-
-        for (line in lines) {
-            val lineHeight = line.paint.textSize * LINE_SPACING
-            // Sayfa dolduysa yenisini ac.
-            if (y + lineHeight > PAGE_HEIGHT - MARGIN) {
-                document.finishPage(page)
-                pageNumber++
-                page = startPage(document, pageNumber)
-                y = MARGIN + BODY_SIZE
+            val headingPaint = Paint().apply {
+                textSize = HEADING_SIZE
+                isFakeBoldText = true
+                isAntiAlias = true
             }
-            if (line.text.isNotEmpty()) {
-                page.canvas.drawText(line.text, MARGIN, y, line.paint)
+            val bodyPaint = Paint().apply {
+                textSize = BODY_SIZE
+                isAntiAlias = true
             }
-            y += lineHeight + line.extraSpaceAfter
-        }
-        document.finishPage(page)
 
-        val directory = File(context.cacheDir, EXPORT_DIR).apply { mkdirs() }
-        val file = File(directory, "${safeFileName(title)}.pdf")
-        file.outputStream().use { document.writeTo(it) }
-        document.close()
+            val usableWidth = PAGE_WIDTH - 2 * MARGIN
 
-        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }.getOrNull()
+            // Once tum satirlari hazirla, sonra sayfalara dagit.
+            val lines = buildList {
+                add(Line(title.ifBlank { "(Basliksiz)" }, titlePaint, extraSpaceAfter = 14f))
+                if (!summary.isNullOrBlank()) {
+                    add(Line(summaryHeading, headingPaint, extraSpaceAfter = 6f))
+                    addAll(wrapText(summary, bodyPaint, usableWidth).map { Line(it, bodyPaint) })
+                    add(Line("", bodyPaint, extraSpaceAfter = 12f))
+                }
+                addAll(wrapText(content, bodyPaint, usableWidth).map { Line(it, bodyPaint) })
+            }
+
+            var pageNumber = 1
+            var page = startPage(document, pageNumber)
+            var y = MARGIN + TITLE_SIZE
+
+            for (line in lines) {
+                val lineHeight = line.paint.textSize * LINE_SPACING
+                // Sayfa dolduysa yenisini ac.
+                if (y + lineHeight > PAGE_HEIGHT - MARGIN) {
+                    document.finishPage(page)
+                    pageNumber++
+                    page = startPage(document, pageNumber)
+                    y = MARGIN + BODY_SIZE
+                }
+                if (line.text.isNotEmpty()) {
+                    page.canvas.drawText(line.text, MARGIN, y, line.paint)
+                }
+                y += lineHeight + line.extraSpaceAfter
+            }
+            document.finishPage(page)
+
+            val directory = File(context.cacheDir, EXPORT_DIR).apply { mkdirs() }
+            val file = File(directory, "${safeFileName(title)}.pdf")
+            file.outputStream().use { document.writeTo(it) }
+            document.close()
+
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        }.getOrNull()
+    }
 
     /** PDF'i baska uygulamalara gonderir. */
     fun share(context: Context, uri: Uri, chooserTitle: String) {

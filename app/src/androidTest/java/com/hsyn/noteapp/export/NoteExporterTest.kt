@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.pdf.PdfRenderer
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -54,7 +55,7 @@ class NoteExporterTest {
             .use { descriptor -> PdfRenderer(descriptor).use { it.pageCount } }
 
     @Test
-    fun notPdfOlarakYazilirVeOkunabilirDurumdadir() {
+    fun notPdfOlarakYazilirVeOkunabilirDurumdadir() = runBlocking {
         val uri = NoteExporter.exportToPdf(
             context = context,
             title = "Turev Konusu",
@@ -73,7 +74,7 @@ class NoteExporterTest {
     }
 
     @Test
-    fun dosyaAdiBasliktanUretilirVeBosluklarAltCizgiOlur() {
+    fun dosyaAdiBasliktanUretilirVeBosluklarAltCizgiOlur() = runBlocking {
         NoteExporter.exportToPdf(
             context = context,
             title = "Turev Konusu",
@@ -86,7 +87,7 @@ class NoteExporterTest {
     }
 
     @Test
-    fun basliksizNotVarsayilanAdlaKaydedilir() {
+    fun basliksizNotVarsayilanAdlaKaydedilir() = runBlocking {
         val uri = NoteExporter.exportToPdf(
             context = context,
             title = "   ",
@@ -100,7 +101,7 @@ class NoteExporterTest {
     }
 
     @Test
-    fun dosyaAdindakiSorunluKarakterlerTemizlenir() {
+    fun dosyaAdindakiSorunluKarakterlerTemizlenir() = runBlocking {
         // Egik cizgi ve iki nokta Windows/Android dosya adlarinda gecersizdir;
         // temizlenmezse dosya hic olusmazdi.
         NoteExporter.exportToPdf(
@@ -117,7 +118,7 @@ class NoteExporterTest {
     }
 
     @Test
-    fun uzunNotBirdenCokSayfayaBolunur() {
+    fun uzunNotBirdenCokSayfayaBolunur() = runBlocking {
         // Tek sayfaya sigmayacak kadar uzun bir metin: her satir ayri paragraf.
         val uzunMetin = (1..200).joinToString("\n") {
             "Satir $it: bu metin sayfa bolme davranisini dogrulamak icin yazildi."
@@ -136,7 +137,7 @@ class NoteExporterTest {
     }
 
     @Test
-    fun ozetVarsaPdfeEklenir() {
+    fun ozetVarsaPdfeEklenir() = runBlocking {
         val ozetsiz = NoteExporter.exportToPdf(
             context = context,
             title = "Ayni Not",
@@ -162,7 +163,7 @@ class NoteExporterTest {
     }
 
     @Test
-    fun uretilenAdresFileProviderUzerindenOkunabilir() {
+    fun uretilenAdresFileProviderUzerindenOkunabilir() = runBlocking {
         val uri = NoteExporter.exportToPdf(
             context = context,
             title = "Paylasilacak Not",

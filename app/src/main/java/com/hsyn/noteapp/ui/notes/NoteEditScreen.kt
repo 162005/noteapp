@@ -67,6 +67,7 @@ fun NoteEditScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showTagDialog by remember { mutableStateOf(false) }
     var newTagName by remember { mutableStateOf("") }
+    var isExporting by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val exportFailedText = stringResource(R.string.export_failed)
@@ -113,19 +114,25 @@ fun NoteEditScreen(
                 },
                 actions = {
                     IconButton(
-                        enabled = state.content.isNotBlank(),
+                        // Disa aktarma surerken dugme kapali: kullanici arka arkaya
+                        // basip ayni dosyayi birden cok kez uretmesin.
+                        enabled = state.content.isNotBlank() && !isExporting,
                         onClick = {
-                            val uri = NoteExporter.exportToPdf(
-                                context = context,
-                                title = state.title,
-                                content = state.content,
-                                summary = state.summary,
-                                summaryHeading = summaryHeading,
-                            )
-                            if (uri != null) {
-                                NoteExporter.share(context, uri, chooserTitle)
-                            } else {
-                                scope.launch { snackbarHostState.showSnackbar(exportFailedText) }
+                            isExporting = true
+                            scope.launch {
+                                val uri = NoteExporter.exportToPdf(
+                                    context = context,
+                                    title = state.title,
+                                    content = state.content,
+                                    summary = state.summary,
+                                    summaryHeading = summaryHeading,
+                                )
+                                isExporting = false
+                                if (uri != null) {
+                                    NoteExporter.share(context, uri, chooserTitle)
+                                } else {
+                                    snackbarHostState.showSnackbar(exportFailedText)
+                                }
                             }
                         },
                     ) {

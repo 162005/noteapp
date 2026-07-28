@@ -253,8 +253,8 @@ temada da doğru görünüyor.
 ## Testler
 
 ```
-Birim testleri (JVM)          : 11
-Cihaz üstü testler (emülatör) : 28
+Birim testleri (JVM)          : 10
+Cihaz üstü testler (emülatör) : 27
 ```
 
 | Test | Neyi doğrular |
@@ -279,9 +279,12 @@ Etiket ekleme ve PDF paylaşma akışları ayrıca emülatörde elle doğruland�
   düzeltmesi bunu kısmen telafi ediyor ama tamamen çözmüyor.
 - Yapay zekâ özellikleri **internet gerektirir**; bağlantı yoksa kullanıcıya
   mesaj gösterilir, uygulama çalışmaya devam eder.
-- PDF üretimi ana iş parçacığında yapılıyor. Kısa notlarda fark edilmiyor,
-  çok uzun bir notta kısa bir takılma yaratabilir.
 - Notlar yalnızca telefonda; **yedekleme veya cihazlar arası eşitleme yok.**
+- Release APK'sı büyük (~70 MB). Sebebi ML Kit'in OCR yerel kütüphanelerinin
+  dört işlemci mimarisi için birden paketlenmesi (~39 MB) ve release yapısında
+  kod küçültmenin (R8) kapalı olması. Tek mimariye indirmek veya App Bundle
+  üretmek bu boyutu belirgin şekilde düşürür; ayrıntı için
+  [rapor notları](docs/RAPOR-NOTLARI.md).
 
 ---
 
