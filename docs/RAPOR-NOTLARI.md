@@ -152,6 +152,26 @@ fonksiyonun içinde yapmak, ileride biri fonksiyonu yanlış yerden çağırsa b
 sorunun tekrarlamasını engelliyor. Ayrıca dışa aktarma sürerken paylaş düğmesi
 kapatılıyor, aynı dosya iki kez üretilmiyor.
 
+### 3.8 Kod küçültme açılınca uygulama yalnızca release'de çöküyordu
+
+**Sorun:** APK boyutunu düşürmek için R8 açıldığında uygulama açılışın ilk
+saniyesinde çöktü. Debug yapısında hiçbir belirti yoktu — hata yalnızca
+dağıtım sürümünde ortaya çıkıyordu.
+
+**Teşhis:** `NoSuchMethodException:
+com.google.mlkit.common.internal.CommonComponentRegistrar.<init> []`.
+ML Kit, hangi bileşenleri yükleyeceğini AndroidManifest'teki `<meta-data>`
+girdilerinden okuyup sınıfları *adıyla*, yansıma (reflection) ile oluşturuyor.
+Kodda bu yapıcıya doğrudan çağrı olmadığı için R8 onu ölü kod sanıp sildi.
+
+**Çözüm:** `app/proguard-rules.pro` içinde ilgili yapıcıları koruyan bir keep
+kuralı. Ayrıntı ve ölçümler için 4b bölümü.
+
+**Alınan ders:** R8'in tehlikeli olduğu yer, kodun statik olarak görünmeyen
+bağlantılarıdır. Bu yüzden küçültme açıldıktan sonra uygulamanın release
+sürümü baştan sona elle denendi — birim testleri debug üzerinde çalıştığı için
+bu hatayı yakalayamazdı.
+
 ---
 
 ## 4. Verilen ödünler (savunulması gereken tercihler)
@@ -163,6 +183,7 @@ kapatılıyor, aynı dosya iki kez üretilmiyor.
 | Dinamik renk (Material You) kapalı | Uygulama her cihazda aynı görünüyor, ekran görüntüleri tutarlı | Kullanıcının kişisel renk paleti uygulanmıyor |
 | ServiceLocator, Hilt değil | Daha az kurulum, daha az sihir | Proje büyürse elle yazılan bu yapı yetersiz kalır |
 | OCR cihaz üstünde | Ücretsiz, gizli | El yazısında doğruluk bulut servislerinin altında |
+| Tek APK, dört işlemci mimarisi birden | Aynı dosya her cihazda kurulur | ~30 MB gereksiz yer kaplıyor (bkz. 4b) |
 
 ---
 
@@ -303,3 +324,18 @@ ServiceLocator'dan Hilt'e geçilebilir.
 **"Test yazdın mı?"**
 Evet — 10 birim, 27 cihaz üstü test. Test edilecek yerler risk odaklı seçildi;
 gerekçesi 5. bölümde.
+
+**"APK neden bu kadar büyük?"**
+44 MB'ın yaklaşık 39 MB'ı, OCR'ı çevrimdışı çalıştıran ML Kit'in yerel
+kütüphaneleri — üstelik dört işlemci mimarisi için birden paketleniyor, gerçek
+bir telefon bunlardan yalnızca birini kullanıyor. Yani boyut, "OCR bulut yerine
+cihazda çalışsın" tercihinin bedeli. Android App Bundle üretmek veya ABI'ye
+göre bölünmüş APK çıkarmak cihaza inen boyutu yaklaşık dörtte birine indirir;
+tek bir APK'nın her cihazda çalışması teslim için daha önemli görüldüğünden bu
+adım atılmadı. Kod küçültme (R8) zaten açık — 66,5 MB'tan 44 MB'a indirdi.
+
+**"Beklenmedik bir hatayla karşılaştın mı, nasıl çözdün?"**
+En öğreticisi 3.8'deki hata: kod küçültme açılınca uygulama *yalnızca* dağıtım
+sürümünde açılışta çöküyordu, debug'da hiçbir belirti yoktu. Sebebi, R8'in
+yansımayla erişilen bir sınıfı "kullanılmıyor" sanıp silmesiydi. Bu deneyim,
+release sürümünün ayrıca test edilmesi gerektiğini gösterdi.
