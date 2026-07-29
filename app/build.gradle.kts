@@ -5,27 +5,44 @@ plugins {
 }
 
 /**
- * Gemini API anahtarini local.properties'ten okur.
+ * local.properties icindeki bir ayari okur; yoksa bos metin doner.
  *
- * local.properties .gitignore icinde oldugu icin anahtar depoya girmez.
- * Anahtar yoksa bos metin doner; uygulama o durumda otomatik olarak
- * demo (sahte AI) moduna duser, cokmez.
+ * local.properties .gitignore icinde oldugu icin buradaki degerler (API
+ * anahtari, imzalama parolalari) depoya girmez.
  *
  * providers.fileContents kullaniliyor cunku Gradle'in yapilandirma onbellegi
  * bu yolu takip edebiliyor; duz dosya okuma bayat deger dondurebilirdi.
  */
-val geminiApiKey: String = providers
+fun localProperty(name: String): String = providers
     .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
     .asText
     .map { text ->
         text.lineSequence()
             .map(String::trim)
-            .firstOrNull { it.startsWith("geminiApiKey=") }
+            .firstOrNull { it.startsWith("$name=") }
             ?.substringAfter("=")
             ?.trim()
             .orEmpty()
     }
     .getOrElse("")
+
+// Anahtar yoksa uygulama otomatik olarak demo (sahte AI) moduna duser, cokmez.
+val geminiApiKey: String = localProperty("geminiApiKey")
+
+/**
+ * Release imzalama.
+ *
+ * Android hicbir imzasiz APK'yi kurmaz. Onceden release yapisinin imzalama
+ * ayari yoktu, bu yuzden `app-release-unsigned.apk` uretiliyor ve hicbir
+ * cihaza kurulamiyordu.
+ *
+ * Cozum: gercek bir release anahtari varsa (yolu local.properties'te) o
+ * kullanilir; yoksa Android SDK'nin debug anahtarina dusulur. Boylece
+ * release APK her durumda kurulabilir olur, anahtar dosyasi ve parolalar
+ * ise depoya girmez.
+ */
+val releaseStoreFile: String = localProperty("releaseStoreFile")
+val hasReleaseKeystore: Boolean = releaseStoreFile.isNotEmpty() && file(releaseStoreFile).exists()
 
 android {
     namespace = "com.hsyn.noteapp"
@@ -47,11 +64,33 @@ android {
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = localProperty("releaseStorePassword")
+                keyAlias = localProperty("releaseKeyAlias")
+                keyPassword = localProperty("releaseKeyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // R8'i acar: kullanilmayan kodu ve kaynaklari siler, kalani optimize
+            // eder. Olculen etki docs/RAPOR-NOTLARI.md bolum 4b'de.
+            // Korunmasi gereken noktalar proguard-rules.pro icinde acikliniyor.
             optimization {
-                enable = false
+                enable = true
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+
+            signingConfig = signingConfigs.getByName(
+                if (hasReleaseKeystore) "release" else "debug"
+            )
         }
     }
     compileOptions {

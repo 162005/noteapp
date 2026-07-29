@@ -166,9 +166,13 @@ kapatılıyor, aynı dosya iki kez üretilmiyor.
 
 ---
 
-## 4b. APK boyutu
+## 4b. APK boyutu ve R8 (kod küçültme)
 
-Release APK'sı yaklaşık **70 MB**. Dağılımı ölçüldü:
+### Başlangıç durumu
+
+Release APK'sı **66,5 MB**'tı ve ayrıca **imzasızdı**
+(`app-release-unsigned.apk`) — yani hiçbir cihaza kurulamıyordu. Dağılım
+ölçüldü:
 
 | Bileşen | Boyut |
 |---|---|
@@ -177,18 +181,56 @@ Release APK'sı yaklaşık **70 MB**. Dağılımı ölçüldü:
 | ML Kit OCR modeli | ~1,4 MB |
 | Kaynaklar | ~1 MB |
 
-İki sebebi var:
+### Yapılan iki değişiklik
 
-1. **Dört işlemci mimarisi birden paketleniyor** (`arm64-v8a`, `armeabi-v7a`,
-   `x86`, `x86_64`). Gerçek bir telefon bunlardan yalnızca birini kullanır.
-   Android App Bundle (`bundleRelease`) üretmek veya ABI'ye göre bölünmüş APK
-   çıkarmak, cihaza inen boyutu yaklaşık dörtte birine indirir.
-2. **Kod küçültme (R8) kapalı.** Açılırsa dex boyutu belirgin şekilde düşer.
+**1. İmzalama eklendi.** Android imzasız paket kurmaz. `local.properties`
+içinde bir release anahtarı tanımlıysa o kullanılıyor, yoksa SDK'nın debug
+anahtarına düşülüyor. Böylece APK her durumda kurulabilir, anahtar ve
+parolalar ise depoya girmiyor (API anahtarında kullanılan yöntemin aynısı).
 
-Bu bilinçli olarak bu haliyle bırakıldı: staj tesliminde tek bir APK'nın her
-cihazda çalışması, boyuttan daha önemliydi. R8'i açmak ise ayrıca test
-gerektirir — küçültme yanlış yapılandırılırsa uygulama yalnızca release
-yapısında çöker ve bu, sunumdan önce fark edilmesi zor bir risktir.
+**2. R8 açıldı** (`optimization { enable = true }`). Kullanılmayan kod ve
+kaynaklar siliniyor.
+
+| | Önce | Sonra |
+|---|---|---|
+| Boyut | 66,5 MB | **44,0 MB** |
+| Kurulabilir mi | Hayır (imzasız) | **Evet** |
+
+Kazanç **22,5 MB (%34)**. Kalan boyutun büyük kısmı hâlâ dört mimarinin
+yerel kütüphaneleri; bunu da düşürmenin yolu Android App Bundle
+(`bundleRelease`) üretmek ya da ABI'ye göre bölünmüş APK çıkarmaktır. Tek
+bir APK'nın her cihazda çalışması staj tesliminde daha önemli görüldüğü için
+bu adım atılmadı.
+
+### Yaşanan hata: R8 uygulamayı çökertti
+
+Bu bölüm "neden test etmeden açmadık" sorusunun somut cevabı.
+
+R8 ilk açıldığında uygulama **release yapısında, açılışın ilk saniyesinde**
+çöktü. Debug yapısında hiçbir belirti yoktu.
+
+- **Belirti:** `NoSuchMethodException:
+  com.google.mlkit.common.internal.CommonComponentRegistrar.<init> []`,
+  ardından `MlKitOcr` kurucusunda `NullPointerException`.
+- **Sebep:** ML Kit, hangi bileşenleri yükleyeceğini AndroidManifest'teki
+  `<meta-data>` girdilerinden okuyup sınıfları *adıyla*, yansıma
+  (reflection) ile oluşturur. Kodda bu yapıcıya doğrudan çağrı olmadığı için
+  R8 onu ölü kod sanıp sildi.
+- **Çözüm:** `app/proguard-rules.pro` içinde
+  `-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }`
+
+Alınan ders: R8'in tehlikeli olduğu yer, kodun *statik olarak görünmeyen*
+bağlantılarıdır — yansımayla ulaşılan sınıflar. Projede JSON'lar elle
+`org.json` ile ayrıştırıldığı (yansıma kullanan bir kütüphane olmadığı) için
+risk yalnızca bu tek noktada toplandı.
+
+### Doğrulama
+
+R8'li release APK emülatöre kurulup tüm akışlar tek tek denendi: not listesi
+ve Room verileri, arama (Türkçe normalizasyon dâhil), etiket filtresi,
+fotoğraftan OCR, yapay zeka ile metin düzeltme, test üretme ve puanlama, PDF
+dışa aktarma, açık/karanlık tema. Hepsi çalışıyor; 10 birim ve 27 cihaz üstü
+test de geçiyor.
 
 ---
 

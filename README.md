@@ -74,7 +74,24 @@ geminiApiKey=BURAYA_ANAHTARINIZI_YAZIN
 ./gradlew :app:installDebug           # bağlı cihaza kur
 ./gradlew :app:testDebugUnitTest      # birim testleri
 ./gradlew :app:connectedDebugAndroidTest   # cihaz/emülatör testleri
+./gradlew :app:assembleRelease        # dağıtım APK'sı (küçültülmüş + imzalı)
 ```
+
+### Release imzalama
+
+`assembleRelease` doğrudan kurulabilir bir APK üretir. Kendi imza anahtarınızı
+kullanmak isterseniz `local.properties` dosyasına şunları ekleyin:
+
+```properties
+releaseStoreFile=C:/yol/anahtar.jks
+releaseStorePassword=...
+releaseKeyAlias=...
+releaseKeyPassword=...
+```
+
+Bu satırlar yoksa SDK'nın debug anahtarına düşülür — APK yine kurulabilir,
+ancak Google Play'e yüklenemez. Anahtar ve parolalar `local.properties`
+içinde kaldığı için depoya girmez.
 
 ---
 
@@ -280,11 +297,11 @@ Etiket ekleme ve PDF paylaşma akışları ayrıca emülatörde elle doğruland�
 - Yapay zekâ özellikleri **internet gerektirir**; bağlantı yoksa kullanıcıya
   mesaj gösterilir, uygulama çalışmaya devam eder.
 - Notlar yalnızca telefonda; **yedekleme veya cihazlar arası eşitleme yok.**
-- Release APK'sı büyük (~70 MB). Sebebi ML Kit'in OCR yerel kütüphanelerinin
-  dört işlemci mimarisi için birden paketlenmesi (~39 MB) ve release yapısında
-  kod küçültmenin (R8) kapalı olması. Tek mimariye indirmek veya App Bundle
-  üretmek bu boyutu belirgin şekilde düşürür; ayrıntı için
-  [rapor notları](docs/RAPOR-NOTLARI.md).
+- Release APK'sı büyük (**44 MB**). Kod küçültme (R8) açık — küçültmeden önce
+  66,5 MB'tı. Kalan boyutun büyük kısmı, ML Kit'in OCR yerel kütüphanelerinin
+  dört işlemci mimarisi için birden paketlenmesinden geliyor (~39 MB). Tek
+  mimariye indirmek veya App Bundle üretmek bunu da belirgin şekilde düşürür;
+  ayrıntı için [rapor notları](docs/RAPOR-NOTLARI.md).
 
 ---
 
